@@ -1,4 +1,4 @@
-# ISEF Research Project: Bi-flow Integration into SignViP
+# Bi-flow Integration into SignViP
 
 ## Comprehensive Sign Language Video Generation with Neural ODE Flow
 
