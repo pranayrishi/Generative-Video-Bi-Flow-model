@@ -1,0 +1,126 @@
+# Bi-flow Sign Language Video Generation Configuration
+# Dataset: How2Sign (American Sign Language)
+# For ISEF Research Project
+
+# Model Configuration
+model:
+  # VAE for latent encoding
+  vae_path: "stabilityai/sd-vae-ft-mse"
+  latent_channels: 4
+  latent_scale_factor: 0.18215
+  
+  # Bi-flow Generator
+  block_out_channels: [320, 640, 1280, 1280]
+  layers_per_block: 2
+  cross_attention_dim: 768
+  num_attention_heads: 8
+  
+  # Condition Encoder
+  condition_dim: 768
+  pose_keypoints: 34
+  hand_keypoints: 21
+  condition_hidden_dim: 256
+  condition_num_layers: 3
+  
+  # Neural ODE Settings
+  num_ode_steps: 8
+  inference_noise_level: 0.01
+  use_ode_solver: false
+  
+  # FSQ Quantization
+  use_fsq: true
+  fsq_levels: [8, 5, 5, 5]
+
+# Data Configuration
+data:
+  dataset_name: "How2Sign"
+  data_root: "/content/drive/MyDrive/ISEF_SignLanguage_BiFlow/datasets/How2Sign"
+  
+  # Paths
+  train_annotation: "processed_annotations/train.json"
+  val_annotation: "processed_annotations/val.json"
+  test_annotation: "processed_annotations/test.json"
+  video_dir: "processed_videos"
+  pose_dir: "poses"
+  hand_dir: "hands3d"
+  
+  # Video settings
+  frame_size: 256
+  num_frames: 24
+  fps: 24
+  
+  # Preprocessing
+  random_flip: false  # ASL is not symmetric
+  normalize: true
+  mean: [0.5, 0.5, 0.5]
+  std: [0.5, 0.5, 0.5]
+  
+  # DataLoader
+  num_workers: 4
+  pin_memory: true
+  prefetch_factor: 2
+
+# Training Configuration
+training:
+  output_dir: "/content/drive/MyDrive/ISEF_SignLanguage_BiFlow/checkpoints/biflow_how2sign"
+  experiment_name: "biflow_how2sign_v1"
+  
+  num_epochs: 100
+  warmup_epochs: 5
+  
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  
+  optimizer: "adamw"
+  learning_rate: 1.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  
+  scheduler: "cosine"
+  max_grad_norm: 1.0
+  dropout: 0.1
+  mixed_precision: "fp16"
+  
+  use_ema: true
+  ema_decay: 0.9999
+  
+  use_wandb: true
+  wandb_project: "signvip-biflow-isef"
+  log_every: 50
+  sample_every: 500
+  val_every: 5
+  save_every: 10
+  keep_last_n: 3
+  
+  resume_from: null
+
+# Evaluation Configuration
+evaluation:
+  num_samples: 100
+  batch_size: 8
+  num_ode_steps: [4, 8, 16]
+  noise_levels: [0.001, 0.01, 0.1]
+  
+  metrics:
+    - fid
+    - clip_fid
+    - fvd
+    - ssim
+    - psnr
+    - lpips
+    - ids
+    - hand_ssim
+    - bleu
+    - rouge_l
+  
+  save_videos: true
+  save_frames: true
+  num_visualize: 10
+
+# Hardware
+hardware:
+  device: "cuda"
+  seed: 42
+  deterministic: false

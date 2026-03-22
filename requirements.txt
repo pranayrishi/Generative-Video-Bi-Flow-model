@@ -1,0 +1,68 @@
+# ISEF Bi-flow SignViP Integration - Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core Deep Learning
+torch==2.1.0
+torchvision==0.16.0
+torchaudio==2.1.0
+
+# Diffusers and Transformers
+accelerate==0.27.0
+transformers==4.38.0
+diffusers==0.27.0
+
+# Neural ODE (Critical for Bi-flow)
+torchdiffeq==0.2.3
+
+# Vector Quantization
+vector-quantize-pytorch==1.14.7
+
+# Configuration
+einops==0.7.0
+omegaconf==2.3.0
+hydra-core==1.3.2
+
+# Training
+pytorch-lightning==2.1.4
+wandb==0.16.3
+tensorboard==2.15.1
+
+# Computer Vision
+opencv-python==4.9.0.80
+pillow==10.2.0
+timm==0.9.12
+
+# Video Processing
+av==11.0.0
+decord==0.6.0
+imageio==2.33.1
+imageio-ffmpeg==0.4.9
+
+# Pose Estimation
+mediapipe==0.10.9
+
+# Metrics
+lpips==0.1.4
+pytorch-fid==0.3.0
+clean-fid==0.1.35
+scipy==1.12.0
+scikit-learn==1.4.0
+scikit-image==0.22.0
+
+# NLP Metrics
+rouge-score
+nltk
+ftfy==6.1.3
+regex==2023.12.25
+
+# Face Recognition
+insightface
+onnxruntime-gpu
+
+# Utilities
+tqdm==4.66.1
+matplotlib==3.8.2
+seaborn==0.13.2
+pandas==2.2.0
+numpy==1.26.3
+gdown==5.1.0

@@ -1,0 +1,153 @@
+# Bi-flow Sign Language Video Generation Configuration
+# Dataset: RWTH-PHOENIX-Weather-2014T
+# For ISEF Research Project
+
+# Model Configuration
+model:
+  # VAE for latent encoding
+  vae_path: "stabilityai/sd-vae-ft-mse"
+  latent_channels: 4
+  latent_scale_factor: 0.18215
+  
+  # Bi-flow Generator
+  block_out_channels: [320, 640, 1280, 1280]
+  layers_per_block: 2
+  cross_attention_dim: 768
+  num_attention_heads: 8
+  
+  # Condition Encoder
+  condition_dim: 768
+  pose_keypoints: 34
+  hand_keypoints: 21
+  condition_hidden_dim: 256
+  condition_num_layers: 3
+  
+  # Neural ODE Settings
+  num_ode_steps: 8
+  inference_noise_level: 0.01
+  use_ode_solver: false  # Use Euler solver by default
+  
+  # FSQ Quantization
+  use_fsq: true
+  fsq_levels: [8, 5, 5, 5]  # 1000 codes
+
+# Data Configuration
+data:
+  dataset_name: "RWTH-PHOENIX-2014T"
+  data_root: "/content/drive/MyDrive/ISEF_SignLanguage_BiFlow/datasets/RWTH"
+  
+  # Paths (relative to data_root)
+  train_annotation: "processed_annotations/train.json"
+  val_annotation: "processed_annotations/dev.json"
+  test_annotation: "processed_annotations/test.json"
+  video_dir: "processed_videos"
+  pose_dir: "poses"
+  hand_dir: "hands3d"
+  
+  # Video settings
+  frame_size: 256
+  num_frames: 24
+  fps: 25
+  
+  # Preprocessing
+  random_flip: true
+  normalize: true
+  mean: [0.5, 0.5, 0.5]
+  std: [0.5, 0.5, 0.5]
+  
+  # DataLoader
+  num_workers: 4
+  pin_memory: true
+  prefetch_factor: 2
+
+# Training Configuration
+training:
+  # Output
+  output_dir: "/content/drive/MyDrive/ISEF_SignLanguage_BiFlow/checkpoints/biflow_rwth"
+  experiment_name: "biflow_rwth_v1"
+  
+  # Schedule
+  num_epochs: 100
+  warmup_epochs: 5
+  
+  # Batch size
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  effective_batch_size: 16  # batch_size * gradient_accumulation_steps
+  
+  # Optimizer
+  optimizer: "adamw"
+  learning_rate: 1.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_eps: 1.0e-8
+  
+  # Scheduler
+  scheduler: "cosine"
+  
+  # Regularization
+  max_grad_norm: 1.0
+  dropout: 0.1
+  
+  # Mixed precision
+  mixed_precision: "fp16"
+  
+  # EMA
+  use_ema: true
+  ema_decay: 0.9999
+  
+  # Logging
+  use_wandb: true
+  wandb_project: "signvip-biflow-isef"
+  log_every: 50
+  sample_every: 500
+  
+  # Checkpointing
+  val_every: 5
+  save_every: 10
+  keep_last_n: 3
+  
+  # Resume
+  resume_from: null
+
+# Evaluation Configuration
+evaluation:
+  # Sample settings
+  num_samples: 100
+  batch_size: 8
+  
+  # ODE settings to test
+  num_ode_steps: [4, 8, 16]
+  noise_levels: [0.001, 0.01, 0.1]
+  
+  # Metrics to compute
+  metrics:
+    - fid
+    - clip_fid
+    - fvd
+    - ssim
+    - psnr
+    - lpips
+    - ids
+    - hand_ssim
+    - bleu
+    - rouge_l
+  
+  # Visualization
+  save_videos: true
+  save_frames: true
+  num_visualize: 10
+
+# Baseline Comparison (Diffusion)
+baseline:
+  model_path: "/content/drive/MyDrive/ISEF_SignLanguage_BiFlow/checkpoints/baseline/final.pt"
+  num_inference_steps: 50
+  guidance_scale: 7.5
+
+# Hardware
+hardware:
+  device: "cuda"
+  seed: 42
+  deterministic: false
